@@ -12,8 +12,7 @@ http
         response.end("content folder created");
       }
     }); 
-  } 
-  if (request.url === "/create-text" && request.method === "POST") {
+  } else if (request.url === "/create-text" && request.method === "POST") {
     let body = "";
     request.on("data", function (data) {
       body += data.toString();
@@ -27,8 +26,7 @@ http
         }
       });
     });
-  }
-  if (request.url === "/new-folder-and-file" && request.method === "POST") {
+  } else if (request.url === "/new-folder-and-file" && request.method === "POST") {
     let body = "";
     request.on("data", function (data) {
       body += data.toString();
@@ -53,6 +51,12 @@ http
       fs.unlink("./content/verbage.txt", ()=>{
         fs.rmdir("content", ()=>(console.log("content removed")));
       }) }, 7000);
+    } else if (request.url === "/create-text" || request.url === "/new-folder-and-file") {
+      response.writeHead(405, { Allow: "POST" });
+      response.end(`Use POST for ${request.url}`);
+    } else {
+      response.writeHead(404);
+      response.end("Not found. The routes are /create-directory, /create-text (POST) and /new-folder-and-file (POST).");
     }
   })
   
