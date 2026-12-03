@@ -1,0 +1,22 @@
+# Runs the tests (Node's built-in test runner) on every push and pull request.
+# The status badge at the top of README.md shows the latest result.
+name: Tests
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      # No packages to install: the tests use only what comes with Node
+      - run: npm test

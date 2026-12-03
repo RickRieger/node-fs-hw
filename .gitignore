@@ -1,3 +1,4 @@
-randomText.txt 
-package.json
-package-lock.json
+node_modules/
+# made by the server when you try the routes
+randomText.txt
+content/
