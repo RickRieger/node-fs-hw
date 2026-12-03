@@ -2,6 +2,18 @@ const http = require("http");
 const fs = require('fs');
 const path = require('path');
 
+// 7 seconds after the last copy is made, remove it and the content folder.
+// Starting over on each copy means a new copy always gets the full 7 seconds.
+let cleanupTimer;
+function scheduleCleanup() {
+  clearTimeout(cleanupTimer);
+  cleanupTimer = setTimeout(function () {
+    fs.unlink("./content/verbage.txt", () => {
+      fs.rmdir("content", () => console.log("content removed"));
+    });
+  }, 7000);
+}
+
 http
 .createServer(function (request, response) {
   if (request.url === "/create-directory") {
@@ -37,20 +49,24 @@ http
           response.end(`Error: ${error.message}`);
           return
         }
-        
-        fs.writeFile("content/verbage.txt", data, function (error) {
+
+        // Make the folder if /create-directory wasn't called first
+        fs.mkdir("content", { recursive: true }, function (error) {
           if (error) {
             response.end(`Error: ${error.message}`);
-          } else {
-            response.end("verbage.txt created");
+            return;
           }
+          fs.writeFile("content/verbage.txt", data, function (error) {
+            if (error) {
+              response.end(`Error: ${error.message}`);
+            } else {
+              response.end("verbage.txt created");
+              scheduleCleanup();
+            }
+          });
         });
       });
     });
-    setTimeout(function(){
-      fs.unlink("./content/verbage.txt", ()=>{
-        fs.rmdir("content", ()=>(console.log("content removed")));
-      }) }, 7000);
     } else if (request.url === "/create-text" || request.url === "/new-folder-and-file") {
       response.writeHead(405, { Allow: "POST" });
       response.end(`Use POST for ${request.url}`);
