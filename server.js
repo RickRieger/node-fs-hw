@@ -7,7 +7,7 @@ http
   if (request.url === "/create-directory") {
     fs.mkdir("content", function (error, data) {
       if (error) {
-        response.end(error);
+        response.end(`Error: ${error.message}`);
       } else {
         response.end("content folder created");
       }
@@ -21,7 +21,7 @@ http
     request.on("end", function () {
       fs.writeFile("randomText.txt", "This is some foreign stuff, but I'm gonna get it, and make some money!", function (error) {
         if (error) {
-          response.end(error);
+          response.end(`Error: ${error.message}`);
         } else {
           response.end("randomText.txt created");
         }
@@ -36,13 +36,13 @@ http
     request.on("end", function () {
       fs.readFile('randomText.txt', 'utf8' , (error, data) => {
         if (error) {
-          response.error(error)
+          response.end(`Error: ${error.message}`);
           return
         }
         
         fs.writeFile("content/verbage.txt", data, function (error) {
           if (error) {
-            response.end(error);
+            response.end(`Error: ${error.message}`);
           } else {
             response.end("verbage.txt created");
           }
