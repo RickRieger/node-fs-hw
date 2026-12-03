@@ -43,8 +43,10 @@ function createServer({ folder = process.cwd(), cleanupDelay = 7000 } = {}) {
 
   function createDirectory(response) {
     fs.mkdir(contentFolder, function (error) {
-      if (error) {
-        send(response, 200, `Error: ${error.message}`);
+      if (error && error.code === 'EEXIST') {
+        send(response, 200, 'content folder already exists');
+      } else if (error) {
+        send(response, 500, `Error: ${error.message}`);
       } else {
         send(response, 200, 'content folder created');
       }
@@ -54,7 +56,7 @@ function createServer({ folder = process.cwd(), cleanupDelay = 7000 } = {}) {
   function createText(response) {
     fs.writeFile(textFile, TEXT, function (error) {
       if (error) {
-        send(response, 200, `Error: ${error.message}`);
+        send(response, 500, `Error: ${error.message}`);
       } else {
         send(response, 200, 'randomText.txt created');
       }
@@ -63,19 +65,23 @@ function createServer({ folder = process.cwd(), cleanupDelay = 7000 } = {}) {
 
   function newFolderAndFile(response) {
     fs.readFile(textFile, 'utf8', function (error, text) {
+      if (error && error.code === 'ENOENT') {
+        send(response, 404, 'randomText.txt not found. POST to /create-text first.');
+        return;
+      }
       if (error) {
-        send(response, 200, `Error: ${error.message}`);
+        send(response, 500, `Error: ${error.message}`);
         return;
       }
       // Make the folder if /create-directory wasn't called first
       fs.mkdir(contentFolder, { recursive: true }, function (error) {
         if (error) {
-          send(response, 200, `Error: ${error.message}`);
+          send(response, 500, `Error: ${error.message}`);
           return;
         }
         fs.writeFile(copyFile, text, function (error) {
           if (error) {
-            send(response, 200, `Error: ${error.message}`);
+            send(response, 500, `Error: ${error.message}`);
           } else {
             send(response, 200, 'verbage.txt created');
             scheduleCleanup();
