@@ -1,0 +1,13 @@
+{
+  "name": "node-fs-hw",
+  "version": "1.0.0",
+  "description": "A small Node web server that creates, copies and removes files with the built-in fs module",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test"
+  },
+  "author": "Rick Rieger",
+  "license": "ISC",
+  "private": true
+}
